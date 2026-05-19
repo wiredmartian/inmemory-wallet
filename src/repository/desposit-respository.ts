@@ -1,7 +1,7 @@
 import { DbInstance } from './database';
 
 export interface DepositRepository {
-  deposit(amount: number, accountNumber: string): void;
+  deposit(amount: number, accountNumber: string): number;
 }
 
 export class InMemoryDepositRepository implements DepositRepository {
@@ -11,7 +11,7 @@ export class InMemoryDepositRepository implements DepositRepository {
     this.db = db;
   }
 
-  deposit(amount: number, accountNumber: string): void {
+  deposit(amount: number, accountNumber: string): number {
     const id = crypto.randomUUID();
     const account = this.db.get().customers.get(accountNumber);
     if (!account) {
@@ -35,5 +35,6 @@ export class InMemoryDepositRepository implements DepositRepository {
       balance: newBalance,
       updatedAt: new Date(),
     });
+    return newBalance;
   }
 }
