@@ -1,4 +1,4 @@
-import { Body, Controller, Post } from '@nestjs/common';
+import { Body, Controller, Get, Param, Post } from '@nestjs/common';
 import { CreateCustomerDto } from '../../dto/create-customer.dto';
 import { CustomerService } from '../../services/customer/customer.service';
 import type { Customer } from '../../repository/database';
@@ -12,5 +12,10 @@ export class CustomerController {
     @Body() createCustomerDto: CreateCustomerDto,
   ): Promise<Customer> {
     return this.customerService.create(createCustomerDto);
+  }
+
+  @Get(':id')
+  async findById(@Param('id') id: string): Promise<Customer> {
+    return this.customerService.findById(id);
   }
 }

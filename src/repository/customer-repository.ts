@@ -1,5 +1,4 @@
 import { Customer, DbInstance } from './database';
-import { randomUUID } from 'node:crypto';
 
 export interface CustomerRepository {
   findById(id: string): Promise<Customer | null>;
@@ -20,8 +19,7 @@ export class InMemoryCustomerRepository implements CustomerRepository {
   }
 
   async create(item: Customer): Promise<Customer> {
-    const id = randomUUID();
-    this.db.get().customers.set(id, item);
+    this.db.get().customers.set(item.id, item);
     this.db.get().customers.set(item.accountNumber, item);
     return new Promise((resolve) => {
       resolve(item);

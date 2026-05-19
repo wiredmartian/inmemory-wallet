@@ -1,4 +1,4 @@
-import { Inject, Injectable } from '@nestjs/common';
+import { Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { CreateCustomerDto } from '../../dto/create-customer.dto';
 import type { CustomerRepository } from '../../repository/customer-repository';
 import type { Customer } from '../../repository/database';
@@ -27,6 +27,14 @@ export class CustomerService {
     };
 
     return this.customerRepository.create(customer);
+  }
+
+  async findById(id: string): Promise<Customer> {
+    const customer = await this.customerRepository.findById(id);
+    if (!customer) {
+      throw new NotFoundException(`Customer with id ${id} not found`);
+    }
+    return customer;
   }
 
   private generateAccountNumber(): string {
