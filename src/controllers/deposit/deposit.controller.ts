@@ -7,7 +7,7 @@ export class DepositController {
   constructor(private readonly depositService: DepositService) {}
 
   @Post()
-  create(@Body() createDepositDto: CreateDepositDto): { message: string } {
-    return this.depositService.create(createDepositDto);
+  create(@Body() createDepositDto: CreateDepositDto) {
+    return this.depositService.deposit(createDepositDto);
   }
 }

@@ -8,7 +8,7 @@ describe('DepositController', () => {
 
   beforeEach(async () => {
     mockDepositService = {
-      create: jest.fn(),
+      deposit: jest.fn(),
     };
 
     const module: TestingModule = await Test.createTestingModule({

@@ -1,6 +1,7 @@
 import { Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { CreateDepositDto } from '../../dto/create-deposit.dto';
 import type { DepositRepository } from '../../repository/desposit-respository';
+import { DepositResponse } from 'src/dto/deposit-response.dto';
 
 @Injectable()
 export class DepositService {
@@ -9,14 +10,19 @@ export class DepositService {
     private readonly depositRepository: DepositRepository,
   ) {}
 
-  create(createDepositDto: CreateDepositDto): { message: string } {
+  deposit(createDepositDto: CreateDepositDto): DepositResponse {
     try {
-      this.depositRepository.deposit(
-        createDepositDto.amount,
-        createDepositDto.accountNumber,
-      );
+      const { id, accountNumber, amount, balance, createdAt } =
+        this.depositRepository.deposit(
+          createDepositDto.amount,
+          createDepositDto.accountNumber,
+        );
       return {
-        message: `Successfully deposited ${createDepositDto.amount} to account ${createDepositDto.accountNumber}`,
+        id,
+        accountNumber,
+        amount,
+        newBalance: balance,
+        createdAt,
       };
     } catch (error) {
       if (error instanceof Error && error.message === 'Account not found') {
