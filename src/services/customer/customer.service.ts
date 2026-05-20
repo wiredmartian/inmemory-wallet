@@ -1,4 +1,9 @@
-import { Inject, Injectable, NotFoundException } from '@nestjs/common';
+import {
+  ConflictException,
+  Inject,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { CreateCustomerDto } from '../../dto/create-customer.dto';
 import type { CustomerRepository } from '../../repository/customer-repository';
 import type { Customer } from '../../repository/database';
@@ -12,6 +17,15 @@ export class CustomerService {
   ) {}
 
   async create(createCustomerDto: CreateCustomerDto): Promise<Customer> {
+    const existingCustomer = await this.customerRepository.findByEmail(
+      createCustomerDto.email,
+    );
+    if (existingCustomer) {
+      throw new ConflictException(
+        `Customer with email ${createCustomerDto.email} already exists`,
+      );
+    }
+
     const now = new Date();
     const accountNumber = this.generateAccountNumber();
 

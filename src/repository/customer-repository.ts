@@ -3,6 +3,7 @@ import { Customer, DbInstance } from './database';
 export interface CustomerRepository {
   findById(id: string): Promise<Customer | null>;
   findByAccountNumber(accountNumber: string): Promise<Customer | null>;
+  findByEmail(email: string): Promise<Customer | null>;
   create(item: Customer): Promise<Customer>;
 }
 
@@ -22,6 +23,19 @@ export class InMemoryCustomerRepository implements CustomerRepository {
   async findByAccountNumber(accountNumber: string): Promise<Customer | null> {
     return new Promise((resolve) => {
       resolve(this.db.get().customers.get(accountNumber) || null);
+    });
+  }
+
+  async findByEmail(email: string): Promise<Customer | null> {
+    return new Promise((resolve) => {
+      const customers = this.db.get().customers;
+      for (const customer of customers.values()) {
+        if (customer.email === email) {
+          resolve(customer);
+          return;
+        }
+      }
+      resolve(null);
     });
   }
 
