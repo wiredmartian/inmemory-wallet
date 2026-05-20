@@ -80,9 +80,36 @@ describe('TransferService', () => {
         amount: 100,
       });
 
-      expect(result.amount).toBe(100);
-      expect(result.from.accountNumber).toBe('1111111111');
-      expect(result.to.accountNumber).toBe('2222222222');
+      expect(result).toEqual({
+        id: 'transfer-1',
+        from: {
+          accountNumber: '1111111111',
+          name: 'John',
+          surname: 'Doe',
+        },
+        to: {
+          accountNumber: '2222222222',
+          name: 'Jane',
+          surname: 'Smith',
+        },
+        amount: 100,
+        createdAt: expect.any(Date) as unknown,
+      });
+      expect(mockCustomerRepository.findByAccountNumber.mock.calls[0]).toEqual([
+        '1111111111',
+      ]);
+      expect(mockCustomerRepository.findByAccountNumber.mock.calls[1]).toEqual([
+        '2222222222',
+      ]);
+      expect(mockTransferRepository.transfer.mock.calls[0]).toEqual([
+        {
+          amount: 100,
+          createdAt: expect.any(Date) as unknown,
+          fromAccountNumber: '1111111111',
+          id: expect.any(String) as unknown,
+          toAccountNumber: '2222222222',
+        },
+      ]);
     });
 
     it('should throw NotFoundException when source account not found', async () => {

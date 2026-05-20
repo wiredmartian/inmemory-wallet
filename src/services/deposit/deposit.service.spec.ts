@@ -40,10 +40,13 @@ describe('DepositService', () => {
         accountNumber: '1234567890',
       });
 
-      expect(result.id).toBe('deposit-1');
-      expect(result.amount).toBe(100);
-      expect(result.newBalance).toBe(200);
-      expect(result.accountNumber).toBe('1234567890');
+      expect(result).toEqual({
+        id: 'deposit-1',
+        accountNumber: '1234567890',
+        amount: 100,
+        newBalance: 200,
+        createdAt: new Date('2024-01-01'),
+      });
       expect(mockRepository.deposit.mock.calls[0]).toEqual([100, '1234567890']);
     });
 

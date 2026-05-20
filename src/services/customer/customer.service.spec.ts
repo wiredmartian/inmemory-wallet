@@ -41,12 +41,16 @@ describe('CustomerService', () => {
         email: 'john@example.com',
       });
 
-      expect(result.name).toBe('John');
-      expect(result.surname).toBe('Doe');
-      expect(result.email).toBe('john@example.com');
-      expect(result.balance).toBe(0);
-      expect(result.accountNumber).toBeDefined();
-      expect(result.id).toBeDefined();
+      expect(result).toEqual({
+        id: expect.any(String) as unknown,
+        name: 'John',
+        surname: 'Doe',
+        email: 'john@example.com',
+        balance: 0,
+        accountNumber: expect.any(String) as unknown,
+        createdAt: expect.any(Date) as unknown,
+        updatedAt: expect.any(Date) as unknown,
+      });
     });
 
     it('should throw ConflictException when email already exists', async () => {
