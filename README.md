@@ -1,98 +1,373 @@
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
-</p>
+# Wallet API
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
+A simple wallet management API built with [NestJS](https://nestjs.com/) that allows you to manage customers, deposits, and transfers.
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg" alt="Donate us"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow" alt="Follow us on Twitter"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
+## Table of Contents
 
-## Description
+- [Getting Started](#getting-started)
+- [API Documentation](#api-documentation)
+  - [Customer Endpoints](#customer-endpoints)
+  - [Deposit Endpoints](#deposit-endpoints)
+  - [Transfer Endpoints](#transfer-endpoints)
+- [Error Handling](#error-handling)
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
+---
 
-## Project setup
+## Getting Started
+
+### Installation
 
 ```bash
-$ yarn install
+yarn install
 ```
 
-## Compile and run the project
+### Running the Application
 
 ```bash
-# development
-$ yarn run start
-
-# watch mode
-$ yarn run start:dev
-
-# production mode
-$ yarn run start:prod
+# Development
+yarn start
 ```
 
-## Run tests
+### Running Tests
 
 ```bash
-# unit tests
-$ yarn run test
+# Unit tests
+yarn run test
 
-# e2e tests
-$ yarn run test:e2e
-
-# test coverage
-$ yarn run test:cov
 ```
 
-## Deployment
+The API runs on `http://localhost:3000` by default.
 
-When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
+---
 
-If you are looking for a cloud-based platform to deploy your NestJS application, check out [Mau](https://mau.nestjs.com), our official platform for deploying NestJS applications on AWS. Mau makes deployment straightforward and fast, requiring just a few simple steps:
+## API Documentation
+
+### Customer Endpoints
+
+#### Create Customer
+
+Creates a new customer account with an auto-generated account number.
+
+| Property | Value |
+|----------|-------|
+| **Method** | `POST` |
+| **Path** | `/customer` |
+| **Content-Type** | `application/json` |
+
+**Request Body:**
+
+| Field | Type | Required | Validation |
+|-------|------|----------|------------|
+| `name` | string | Yes | Min 2 characters |
+| `surname` | string | Yes | Min 2 characters |
+| `email` | string | Yes | Valid email format |
+
+**Example Request:**
 
 ```bash
-$ yarn install -g @nestjs/mau
-$ mau deploy
+curl -X POST http://localhost:3000/customer \
+  -H "Content-Type: application/json" \
+  -d '{
+    "name": "John",
+    "surname": "Doe",
+    "email": "john.doe@example.com"
+  }'
 ```
 
-With Mau, you can deploy your application in just a few clicks, allowing you to focus on building features rather than managing infrastructure.
+**Example Response (201 Created):**
 
-## Resources
+```json
+{
+  "id": "550e8400-e29b-41d4-a716-446655440000",
+  "name": "John",
+  "surname": "Doe",
+  "email": "john.doe@example.com",
+  "balance": 0,
+  "accountNumber": "1234567890",
+  "createdAt": "2024-01-15T10:30:00.000Z",
+  "updatedAt": "2024-01-15T10:30:00.000Z"
+}
+```
 
-Check out a few resources that may come in handy when working with NestJS:
+---
 
-- Visit the [NestJS Documentation](https://docs.nestjs.com) to learn more about the framework.
-- For questions and support, please visit our [Discord channel](https://discord.gg/G7Qnnhy).
-- To dive deeper and get more hands-on experience, check out our official video [courses](https://courses.nestjs.com/).
-- Deploy your application to AWS with the help of [NestJS Mau](https://mau.nestjs.com) in just a few clicks.
-- Visualize your application graph and interact with the NestJS application in real-time using [NestJS Devtools](https://devtools.nestjs.com).
-- Need help with your project (part-time to full-time)? Check out our official [enterprise support](https://enterprise.nestjs.com).
-- To stay in the loop and get updates, follow us on [X](https://x.com/nestframework) and [LinkedIn](https://linkedin.com/company/nestjs).
-- Looking for a job, or have a job to offer? Check out our official [Jobs board](https://jobs.nestjs.com).
+#### Get Customer by ID
 
-## Support
+Retrieves a customer by their unique ID.
 
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
+| Property | Value |
+|----------|-------|
+| **Method** | `GET` |
+| **Path** | `/customer/:id` |
 
-## Stay in touch
+**Path Parameters:**
 
-- Author - [Kamil Myśliwiec](https://twitter.com/kammysliwiec)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| `id` | string (UUID) | The customer's unique identifier |
 
-## License
+**Example Request:**
 
-Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
+```bash
+curl http://localhost:3000/customer/550e8400-e29b-41d4-a716-446655440000
+```
+
+**Example Response (200 OK):**
+
+```json
+{
+  "id": "550e8400-e29b-41d4-a716-446655440000",
+  "name": "John",
+  "surname": "Doe",
+  "email": "john.doe@example.com",
+  "balance": 100.50,
+  "accountNumber": "1234567890",
+  "createdAt": "2024-01-15T10:30:00.000Z",
+  "updatedAt": "2024-01-15T11:00:00.000Z"
+}
+```
+
+**Example Response (404 Not Found):**
+
+```json
+{
+  "statusCode": 404,
+  "message": "Customer with id 550e8400-e29b-41d4-a716-446655440000 not found",
+  "error": "Not Found"
+}
+```
+
+---
+
+#### Get Customer by Account Number
+
+Retrieves a customer by their account number.
+
+| Property | Value |
+|----------|-------|
+| **Method** | `GET` |
+| **Path** | `/customer/account/:accountNumber` |
+
+**Path Parameters:**
+
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| `accountNumber` | string | The customer's 10-digit account number |
+
+**Example Request:**
+
+```bash
+curl http://localhost:3000/customer/account/1234567890
+```
+
+**Example Response (200 OK):**
+
+```json
+{
+  "id": "550e8400-e29b-41d4-a716-446655440000",
+  "name": "John",
+  "surname": "Doe",
+  "email": "john.doe@example.com",
+  "balance": 100.50,
+  "accountNumber": "1234567890",
+  "createdAt": "2024-01-15T10:30:00.000Z",
+  "updatedAt": "2024-01-15T11:00:00.000Z"
+}
+```
+
+---
+
+### Deposit Endpoints
+
+#### Create Deposit
+
+Deposits funds into a customer's account.
+
+| Property | Value |
+|----------|-------|
+| **Method** | `POST` |
+| **Path** | `/deposit` |
+| **Content-Type** | `application/json` |
+
+**Request Body:**
+
+| Field | Type | Required | Validation |
+|-------|------|----------|------------|
+| `amount` | number | Yes | Positive number, minimum 0.01 |
+| `accountNumber` | string | Yes | Non-empty string |
+
+**Example Request:**
+
+```bash
+curl -X POST http://localhost:3000/deposit \
+  -H "Content-Type: application/json" \
+  -d '{
+    "amount": 100.50,
+    "accountNumber": "8395761544"
+  }'
+```
+
+**Example Response (201 Created):**
+
+```json
+{
+    "id": "4b2e7921-685a-4e9b-80b5-b42126d56afb",
+    "accountNumber": "8395761544",
+    "amount": 900,
+    "newBalance": 1400,
+    "createdAt": "2026-05-20T18:48:18.148Z"
+}
+```
+
+**Example Response (404 Not Found):**
+
+```json
+{
+  "statusCode": 404,
+  "message": "Account with number 1234567890 not found",
+  "error": "Not Found"
+}
+```
+
+---
+
+### Transfer Endpoints
+
+#### Create Transfer
+
+Transfers funds from one account to another.
+
+| Property | Value |
+|----------|-------|
+| **Method** | `POST` |
+| **Path** | `/transfer` |
+| **Content-Type** | `application/json` |
+
+**Request Body:**
+
+| Field | Type | Required | Validation |
+|-------|------|----------|------------|
+| `amount` | number | Yes | Positive number, minimum 0.01 |
+| `sourceNumber` | string | Yes | Non-empty string (source account) |
+| `targetNumber` | string | Yes | Non-empty string (target account) |
+
+**Example Request:**
+
+```bash
+curl -X POST http://localhost:3000/transfer \
+  -H "Content-Type: application/json" \
+  -d '{
+    "amount": 50.00,
+    "sourceAccountNumber": "1234567890",
+    "targetAccountNumber": "0987654321"
+  }'
+```
+
+**Example Response (201 Created):**
+
+```json
+{
+    "id": "0759152f-b62c-4169-b3e6-0ff1de49265c",
+    "amount": 150,
+    "from": {
+        "accountNumber": "6141207648",
+        "name": "John",
+        "surname": "Doe"
+    },
+    "to": {
+        "accountNumber": "6644202690",
+        "name": "John",
+        "surname": "Smith"
+    },
+    "createdAt": "2026-05-20T19:18:27.330Z"
+}
+```
+
+**Example Response (404 Not Found):**
+
+```json
+{
+  "statusCode": 404,
+  "message": "Source account not found",
+  "error": "Not Found"
+}
+```
+
+**Example Response (400 Bad Request - Insufficient Funds):**
+
+```json
+{
+    "message": "Insufficient funds in account 7343894423",
+    "error": "Bad Request",
+    "statusCode": 400
+}
+```
+
+---
+
+## Error Handling
+
+The API uses standard HTTP status codes and returns errors in the following format:
+
+```json
+{
+  "statusCode": 400,
+  "message": "Error description",
+  "error": "Error Type"
+}
+```
+
+
+### Validation Errors
+
+When validation fails, the API returns a `400 Bad Request` with details:
+
+```json
+{
+  "statusCode": 400,
+  "message": [
+    "Name is required",
+    "Name must be at least 2 characters long",
+    "Please provide a valid email address"
+  ],
+  "error": "Bad Request"
+}
+```
+
+---
+
+## Data Models
+
+### Customer
+
+| Field | Type | Description |
+|-------|------|-------------|
+| `id` | string (UUID) | Unique identifier |
+| `name` | string | Customer's first name |
+| `surname` | string | Customer's last name |
+| `email` | string | Customer's email address |
+| `balance` | number | Current account balance |
+| `accountNumber` | string | 10-digit account number |
+| `createdAt` | string (ISO 8601) | Creation timestamp |
+| `updatedAt` | string (ISO 8601) | Last update timestamp |
+
+### Deposit
+
+| Field | Type | Description |
+|-------|------|-------------|
+| `id` | string (UUID) | Unique identifier |
+| `accountNumber` | string | Target account number |
+| `amount` | number | Deposit amount |
+| `createdAt` | string (ISO 8601) | Creation timestamp |
+
+### Transfer
+
+| Field | Type | Description |
+|-------|------|-------------|
+| `id` | string (UUID) | Unique identifier |
+| `fromAccountNumber` | string | Source account number |
+| `toAccountNumber` | string | Target account number |
+| `amount` | number | Transfer amount |
+| `createdAt` | string (ISO 8601) | Creation timestamp |
+
+---
