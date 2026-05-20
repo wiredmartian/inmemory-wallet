@@ -1,6 +1,6 @@
 import { Body, Controller, Post } from '@nestjs/common';
-import { CreateTransferDto } from 'src/dto/create-transfer.dto';
-import { TransferService } from 'src/services/transfer/transfer.service';
+import { CreateTransferDto } from '../../dto/create-transfer.dto';
+import { TransferService } from '../../services/transfer/transfer.service';
 
 @Controller('transfer')
 export class TransferController {

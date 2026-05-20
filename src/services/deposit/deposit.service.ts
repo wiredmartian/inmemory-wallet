@@ -1,6 +1,6 @@
 import { Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { CreateDepositDto } from '../../dto/create-deposit.dto';
-import type { DepositRepository } from '../../repository/desposit-respository';
+import type { DepositRepository } from '../../repository/deposit-repository';
 import { DepositResponse } from 'src/dto/deposit-response.dto';
 
 @Injectable()

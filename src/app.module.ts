@@ -7,7 +7,7 @@ import { CustomerController } from './controllers/customer/customer.controller';
 import { CustomerService } from './services/customer/customer.service';
 import { TransferService } from './services/transfer/transfer.service';
 import { DepositService } from './services/deposit/deposit.service';
-import { InMemoryDepositRepository } from './repository/desposit-respository';
+import { InMemoryDepositRepository } from './repository/deposit-repository';
 import { InMemoryCustomerRepository } from './repository/customer-repository';
 import { InMemoryDatabase } from './repository/database';
 import { InMemoryTransferRepository } from './repository/transfer-repository';

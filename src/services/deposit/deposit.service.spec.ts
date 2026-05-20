@@ -1,13 +1,14 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { DepositService } from './deposit.service';
-import type { DepositRepository } from '../../repository/desposit-respository';
+import { NotFoundException } from '@nestjs/common';
+import type { DepositRepository } from '../../repository/deposit-repository';
 
 describe('DepositService', () => {
   let service: DepositService;
-  let mockDepositRepository: jest.Mocked<DepositRepository>;
+  let mockRepository: jest.Mocked<DepositRepository>;
 
   beforeEach(async () => {
-    mockDepositRepository = {
+    mockRepository = {
       deposit: jest.fn(),
     };
 
@@ -16,7 +17,7 @@ describe('DepositService', () => {
         DepositService,
         {
           provide: 'DepositRepository',
-          useValue: mockDepositRepository,
+          useValue: mockRepository,
         },
       ],
     }).compile();
@@ -24,7 +25,39 @@ describe('DepositService', () => {
     service = module.get<DepositService>(DepositService);
   });
 
-  it('should be defined', () => {
-    expect(service).toBeDefined();
+  describe('deposit', () => {
+    it('should deposit funds and return response', () => {
+      mockRepository.deposit.mockReturnValue({
+        id: 'deposit-1',
+        accountNumber: '1234567890',
+        amount: 100,
+        balance: 200,
+        createdAt: new Date('2024-01-01'),
+      });
+
+      const result = service.deposit({
+        amount: 100,
+        accountNumber: '1234567890',
+      });
+
+      expect(result.id).toBe('deposit-1');
+      expect(result.amount).toBe(100);
+      expect(result.newBalance).toBe(200);
+      expect(result.accountNumber).toBe('1234567890');
+      expect(mockRepository.deposit).toHaveBeenCalledWith(100, '1234567890');
+    });
+
+    it('should throw NotFoundException when account not found', () => {
+      mockRepository.deposit.mockImplementation(() => {
+        throw new Error('Account not found');
+      });
+
+      expect(() =>
+        service.deposit({
+          amount: 100,
+          accountNumber: 'invalid',
+        }),
+      ).toThrow(NotFoundException);
+    });
   });
 });

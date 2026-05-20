@@ -6,10 +6,10 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import type { CustomerRepository } from '../../repository/customer-repository';
-import { CreateTransferDto } from 'src/dto/create-transfer.dto';
-import type { TransferRepository } from 'src/repository/transfer-repository';
-import { Transfer } from 'src/repository/database';
-import { TransferResponse } from 'src/dto/transfer-response.dto';
+import { CreateTransferDto } from '../../dto/create-transfer.dto';
+import type { TransferRepository } from '../../repository/transfer-repository';
+import { Transfer } from '../../repository/database';
+import { TransferResponse } from '../../dto/transfer-response.dto';
 
 @Injectable()
 export class TransferService {
