@@ -1,42 +1,69 @@
 import { InMemoryTransferRepository } from './transfer-repository';
-import { InMemoryDatabase } from './database';
-import { Transfer } from './database';
+import type {
+  DbInstance,
+  Customer,
+  Transfer,
+  Database,
+  Deposit,
+} from './database';
 
 describe('TransferRepository', () => {
   let repository: InMemoryTransferRepository;
-  let database: InMemoryDatabase;
+  let mockDb: DbInstance;
+  let customersMap: Map<string, Customer>;
+  let transfersMap: Map<string, Transfer>;
+
+  const createCustomer = (
+    id: string,
+    accountNumber: string,
+    balance: number,
+    name: string,
+  ): Customer => ({
+    id,
+    name,
+    surname: 'Doe',
+    email: `${name.toLowerCase()}@example.com`,
+    balance,
+    accountNumber,
+    createdAt: new Date(),
+    updatedAt: new Date(),
+  });
 
   beforeEach(() => {
-    database = new InMemoryDatabase();
-    repository = new InMemoryTransferRepository(database);
+    customersMap = new Map<string, Customer>();
+    transfersMap = new Map<string, Transfer>();
+
+    const database: Database = {
+      customers: customersMap,
+      deposits: new Map<string, Deposit>(),
+      transfers: transfersMap,
+    };
+
+    mockDb = {
+      get: (): Database => database,
+    };
+
+    repository = new InMemoryTransferRepository(mockDb);
 
     // Create source customer
-    const sourceCustomer = {
-      id: 'source-id',
-      name: 'John',
-      surname: 'Doe',
-      email: 'john@example.com',
-      balance: 500,
-      accountNumber: '1111111111',
-      createdAt: new Date(),
-      updatedAt: new Date(),
-    };
-    database.get().customers.set('1111111111', sourceCustomer);
-    database.get().customers.set('source-id', sourceCustomer);
+    const sourceCustomer = createCustomer(
+      'source-id',
+      '1111111111',
+      500,
+      'John',
+    );
+    customersMap.set('1111111111', sourceCustomer);
+    customersMap.set('source-id', sourceCustomer);
 
     // Create target customer
-    const targetCustomer = {
-      id: 'target-id',
-      name: 'Jane',
-      surname: 'Doe',
-      email: 'jane@example.com',
-      balance: 100,
-      accountNumber: '2222222222',
-      createdAt: new Date(),
-      updatedAt: new Date(),
-    };
-    database.get().customers.set('2222222222', targetCustomer);
-    database.get().customers.set('target-id', targetCustomer);
+    const targetCustomer = createCustomer(
+      'target-id',
+      '2222222222',
+      100,
+      'Jane',
+    );
+    customersMap.set('2222222222', targetCustomer);
+    customersMap.set('target-id', targetCustomer);
   });
 
   describe('transfer', () => {
@@ -53,11 +80,26 @@ describe('TransferRepository', () => {
 
       expect(result).toEqual(transfer);
 
-      const source = database.get().customers.get('1111111111');
-      const target = database.get().customers.get('2222222222');
+      const source = customersMap.get('1111111111');
+      const target = customersMap.get('2222222222');
 
       expect(source?.balance).toBe(300); // 500 - 200
       expect(target?.balance).toBe(300); // 100 + 200
+    });
+
+    it('should store the transfer in transfers map', async () => {
+      const transfer: Transfer = {
+        id: 'transfer-1',
+        fromAccountNumber: '1111111111',
+        toAccountNumber: '2222222222',
+        amount: 100,
+        createdAt: new Date(),
+      };
+
+      await repository.transfer(transfer);
+
+      expect(transfersMap.size).toBe(1);
+      expect(transfersMap.get('transfer-1')).toEqual(transfer);
     });
 
     it('should throw error when source account not found', async () => {
@@ -71,6 +113,20 @@ describe('TransferRepository', () => {
 
       await expect(repository.transfer(transfer)).rejects.toThrow(
         'Source account not found',
+      );
+    });
+
+    it('should throw error when target account not found', async () => {
+      const transfer: Transfer = {
+        id: 'transfer-1',
+        fromAccountNumber: '1111111111',
+        toAccountNumber: 'invalid',
+        amount: 100,
+        createdAt: new Date(),
+      };
+
+      await expect(repository.transfer(transfer)).rejects.toThrow(
+        'Target account not found',
       );
     });
 

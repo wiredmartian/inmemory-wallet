@@ -1,16 +1,22 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { CustomerController } from './customer.controller';
 import { CustomerService } from '../../services/customer/customer.service';
+import type { Customer } from '../../repository/database';
+import type { CreateCustomerDto } from '../../dto/create-customer.dto';
 
 describe('CustomerController', () => {
   let controller: CustomerController;
-  let mockService: jest.Mocked<Partial<CustomerService>>;
+  let mockService: {
+    create: jest.Mock<Promise<Customer>>;
+    findById: jest.Mock<Promise<Customer>>;
+    findByAccountNumber: jest.Mock<Promise<Customer>>;
+  };
 
   beforeEach(async () => {
     mockService = {
-      create: jest.fn(),
-      findById: jest.fn(),
-      findByAccountNumber: jest.fn(),
+      create: jest.fn<Promise<Customer>, [CreateCustomerDto]>(),
+      findById: jest.fn<Promise<Customer>, [string]>(),
+      findByAccountNumber: jest.fn<Promise<Customer>, [string]>(),
     };
 
     const module: TestingModule = await Test.createTestingModule({
@@ -32,7 +38,7 @@ describe('CustomerController', () => {
 
   describe('create', () => {
     it('should create a customer', async () => {
-      const customer = {
+      const customer: Customer = {
         id: 'test-id',
         name: 'John',
         surname: 'Doe',

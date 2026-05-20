@@ -1,14 +1,18 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { TransferController } from './transfer.controller';
 import { TransferService } from '../../services/transfer/transfer.service';
+import type { TransferResponse } from '../../dto/transfer-response.dto';
+import type { CreateTransferDto } from '../../dto/create-transfer.dto';
 
 describe('TransferController', () => {
   let controller: TransferController;
-  let mockService: jest.Mocked<Partial<TransferService>>;
+  let mockService: {
+    transfer: jest.Mock<Promise<TransferResponse>>;
+  };
 
   beforeEach(async () => {
     mockService = {
-      transfer: jest.fn(),
+      transfer: jest.fn<Promise<TransferResponse>, [CreateTransferDto]>(),
     };
 
     const module: TestingModule = await Test.createTestingModule({
@@ -30,7 +34,7 @@ describe('TransferController', () => {
 
   describe('transfer', () => {
     it('should transfer funds between accounts', async () => {
-      const transferResponse = {
+      const transferResponse: TransferResponse = {
         id: 'transfer-1',
         amount: 100,
         from: {
@@ -46,7 +50,7 @@ describe('TransferController', () => {
         createdAt: new Date(),
       };
 
-      mockService.transfer!.mockResolvedValue(transferResponse);
+      mockService.transfer.mockResolvedValue(transferResponse);
 
       const result = await controller.transfer({
         sourceNumber: '1111111111',

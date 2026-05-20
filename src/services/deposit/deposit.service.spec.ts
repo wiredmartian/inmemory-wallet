@@ -44,7 +44,7 @@ describe('DepositService', () => {
       expect(result.amount).toBe(100);
       expect(result.newBalance).toBe(200);
       expect(result.accountNumber).toBe('1234567890');
-      expect(mockRepository.deposit).toHaveBeenCalledWith(100, '1234567890');
+      expect(mockRepository.deposit.mock.calls[0]).toEqual([100, '1234567890']);
     });
 
     it('should throw NotFoundException when account not found', () => {

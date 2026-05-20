@@ -31,7 +31,9 @@ describe('CustomerService', () => {
   describe('create', () => {
     it('should create a customer with zero balance', async () => {
       mockRepository.findByEmail.mockResolvedValue(null);
-      mockRepository.create.mockImplementation(async (customer) => customer);
+      mockRepository.create.mockImplementation(async (customer) =>
+        Promise.resolve(customer),
+      );
 
       const result = await service.create({
         name: 'John',

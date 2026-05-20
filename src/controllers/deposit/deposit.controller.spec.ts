@@ -1,14 +1,18 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { DepositController } from './deposit.controller';
 import { DepositService } from '../../services/deposit/deposit.service';
+import type { DepositResponse } from '../../dto/deposit-response.dto';
+import type { CreateDepositDto } from '../../dto/create-deposit.dto';
 
 describe('DepositController', () => {
   let controller: DepositController;
-  let mockService: jest.Mocked<Partial<DepositService>>;
+  let mockService: {
+    deposit: jest.Mock<DepositResponse>;
+  };
 
   beforeEach(async () => {
     mockService = {
-      deposit: jest.fn(),
+      deposit: jest.fn<DepositResponse, [CreateDepositDto]>(),
     };
 
     const module: TestingModule = await Test.createTestingModule({
@@ -30,7 +34,7 @@ describe('DepositController', () => {
 
   describe('create', () => {
     it('should deposit funds', () => {
-      const depositResponse = {
+      const depositResponse: DepositResponse = {
         id: 'deposit-1',
         accountNumber: '1234567890',
         amount: 100,
@@ -38,7 +42,7 @@ describe('DepositController', () => {
         createdAt: new Date(),
       };
 
-      mockService.deposit!.mockReturnValue(depositResponse);
+      mockService.deposit.mockReturnValue(depositResponse);
 
       const result = controller.create({
         amount: 100,
