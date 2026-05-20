@@ -37,6 +37,17 @@ export class CustomerService {
     return customer;
   }
 
+  async findByAccountNumber(accountNumber: string): Promise<Customer> {
+    const customer =
+      await this.customerRepository.findByAccountNumber(accountNumber);
+    if (!customer) {
+      throw new NotFoundException(
+        `Customer with account number ${accountNumber} not found`,
+      );
+    }
+    return customer;
+  }
+
   private generateAccountNumber(): string {
     // Generate a 10-digit account number
     const timestamp = Date.now().toString().slice(-6);

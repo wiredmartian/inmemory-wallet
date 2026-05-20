@@ -10,6 +10,7 @@ import { DepositService } from './services/deposit/deposit.service';
 import { InMemoryDepositRepository } from './repository/desposit-respository';
 import { InMemoryCustomerRepository } from './repository/customer-repository';
 import { InMemoryDatabase } from './repository/database';
+import { InMemoryTransferRepository } from './repository/transfer-repository';
 
 const database = new InMemoryDatabase();
 
@@ -33,6 +34,10 @@ const database = new InMemoryDatabase();
     {
       provide: 'CustomerRepository',
       useValue: new InMemoryCustomerRepository(database),
+    },
+    {
+      provide: 'TransferRepository',
+      useValue: new InMemoryTransferRepository(database),
     },
   ],
 })

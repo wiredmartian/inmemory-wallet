@@ -18,4 +18,11 @@ export class CustomerController {
   async findById(@Param('id') id: string): Promise<Customer> {
     return this.customerService.findById(id);
   }
+
+  @Get('account/:accountNumber')
+  async findByAccountNumber(
+    @Param('accountNumber') accountNumber: string,
+  ): Promise<Customer> {
+    return this.customerService.findByAccountNumber(accountNumber);
+  }
 }

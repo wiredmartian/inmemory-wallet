@@ -2,6 +2,7 @@ import { Customer, DbInstance } from './database';
 
 export interface CustomerRepository {
   findById(id: string): Promise<Customer | null>;
+  findByAccountNumber(accountNumber: string): Promise<Customer | null>;
   create(item: Customer): Promise<Customer>;
 }
 
@@ -15,6 +16,12 @@ export class InMemoryCustomerRepository implements CustomerRepository {
   async findById(id: string): Promise<Customer | null> {
     return new Promise((resolve) => {
       resolve(this.db.get().customers.get(id) || null);
+    });
+  }
+
+  async findByAccountNumber(accountNumber: string): Promise<Customer | null> {
+    return new Promise((resolve) => {
+      resolve(this.db.get().customers.get(accountNumber) || null);
     });
   }
 
