@@ -17,12 +17,18 @@ A simple wallet management API built with [NestJS](https://nestjs.com/) that all
 
 ### Prerequisites
 
-Make sure you have Node.js (v20+) installed. You'll also need the NestJS CLI:
+Make sure you have Node.js (v20+) installed.
+
+**Option A: With NestJS CLI (recommended for development)**
 
 ```bash
 # Install NestJS CLI globally
 npm install -g @nestjs/cli
 ```
+
+**Option B: Without NestJS CLI (run pre-built version)**
+
+If you only have Node.js and don't want to install the NestJS CLI, you can run the pre-built application directly. See [Running from dist folder](#running-from-dist-folder) below.
 
 ### Installation
 
@@ -42,6 +48,23 @@ yarn start:dev
 # Production mode
 yarn start:prod
 ```
+
+### Running from dist folder
+
+If you prefer not to install the NestJS CLI, you can build and run the application directly with Node.js:
+
+```bash
+# 1. Install dependencies
+yarn install
+
+# 2. Build the application
+yarn build
+
+# 3. Run the compiled JavaScript directly
+node dist/main.js
+```
+
+This compiles the TypeScript source to JavaScript in the `dist/` folder and runs it with Node.js.
 
 ### Running Tests
 
