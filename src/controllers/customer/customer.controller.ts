@@ -1,7 +1,9 @@
 import { Body, Controller, Get, Param, Post } from '@nestjs/common';
 import { CreateCustomerDto } from '../../dto/create-customer.dto';
-import { CustomerService } from '../../services/customer/customer.service';
-import type { Customer } from '../../repository/database';
+import {
+  CustomerService,
+  CustomerWithWallet,
+} from '../../services/customer/customer.service';
 
 @Controller('customer')
 export class CustomerController {
@@ -10,19 +12,17 @@ export class CustomerController {
   @Post()
   async create(
     @Body() createCustomerDto: CreateCustomerDto,
-  ): Promise<Customer> {
+  ): Promise<CustomerWithWallet> {
     return this.customerService.create(createCustomerDto);
   }
 
   @Get(':id')
-  async findById(@Param('id') id: string): Promise<Customer> {
+  async findById(@Param('id') id: string) {
     return this.customerService.findById(id);
   }
 
   @Get('account/:accountNumber')
-  async findByAccountNumber(
-    @Param('accountNumber') accountNumber: string,
-  ): Promise<Customer> {
+  async findByAccountNumber(@Param('accountNumber') accountNumber: string) {
     return this.customerService.findByAccountNumber(accountNumber);
   }
 }

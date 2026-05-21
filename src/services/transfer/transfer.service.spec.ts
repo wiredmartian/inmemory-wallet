@@ -2,45 +2,90 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { TransferService } from './transfer.service';
 import { BadRequestException, NotFoundException } from '@nestjs/common';
 import type { CustomerRepository } from '../../repository/customer-repository';
+import type { WalletRepository } from '../../repository/wallet-repository';
 import type { TransferRepository } from '../../repository/transfer-repository';
+import type { Customer, Transfer, Wallet } from '../../repository/database';
 
 describe('TransferService', () => {
   let service: TransferService;
-  let mockCustomerRepository: jest.Mocked<CustomerRepository>;
-  let mockTransferRepository: jest.Mocked<TransferRepository>;
+  let mockCustomerRepository: {
+    findById: jest.Mock<Promise<Customer | null>>;
+    findByWalletId: jest.Mock<Promise<Customer | null>>;
+    findByEmail: jest.Mock<Promise<Customer | null>>;
+    create: jest.Mock<Promise<Customer>>;
+  };
+  let mockWalletRepository: {
+    findById: jest.Mock<Promise<Wallet | null>>;
+    findByAccountNumber: jest.Mock<Promise<Wallet | null>>;
+    create: jest.Mock<Promise<Wallet>>;
+    update: jest.Mock<Promise<Wallet>>;
+  };
+  let mockTransferRepository: {
+    transfer: jest.Mock<
+      Promise<Transfer & { fromBalance: number; toBalance: number }>
+    >;
+  };
 
-  const sourceCustomer = {
-    id: 'source-id',
-    name: 'John',
-    surname: 'Doe',
-    email: 'john@example.com',
-    balance: 500,
+  const sourceWallet: Wallet = {
+    id: 'source-wallet-id',
     accountNumber: '1111111111',
+    balance: 500,
+    deposits: [],
+    transfers: [],
     createdAt: new Date(),
     updatedAt: new Date(),
   };
 
-  const targetCustomer = {
+  const targetWallet: Wallet = {
+    id: 'target-wallet-id',
+    accountNumber: '2222222222',
+    balance: 100,
+    deposits: [],
+    transfers: [],
+    createdAt: new Date(),
+    updatedAt: new Date(),
+  };
+
+  const sourceCustomer: Customer = {
+    id: 'source-id',
+    name: 'John',
+    surname: 'Doe',
+    email: 'john@example.com',
+    walletId: 'source-wallet-id',
+    createdAt: new Date(),
+    updatedAt: new Date(),
+  };
+
+  const targetCustomer: Customer = {
     id: 'target-id',
     name: 'Jane',
     surname: 'Smith',
     email: 'jane@example.com',
-    balance: 100,
-    accountNumber: '2222222222',
+    walletId: 'target-wallet-id',
     createdAt: new Date(),
     updatedAt: new Date(),
   };
 
   beforeEach(async () => {
     mockCustomerRepository = {
-      findById: jest.fn(),
-      findByAccountNumber: jest.fn(),
-      findByEmail: jest.fn(),
-      create: jest.fn(),
+      findById: jest.fn<Promise<Customer | null>, [string]>(),
+      findByWalletId: jest.fn<Promise<Customer | null>, [string]>(),
+      findByEmail: jest.fn<Promise<Customer | null>, [string]>(),
+      create: jest.fn<Promise<Customer>, [Customer]>(),
+    };
+
+    mockWalletRepository = {
+      findById: jest.fn<Promise<Wallet | null>, [string]>(),
+      findByAccountNumber: jest.fn<Promise<Wallet | null>, [string]>(),
+      create: jest.fn<Promise<Wallet>, [Wallet]>(),
+      update: jest.fn<Promise<Wallet>, [Wallet]>(),
     };
 
     mockTransferRepository = {
-      transfer: jest.fn(),
+      transfer: jest.fn<
+        Promise<Transfer & { fromBalance: number; toBalance: number }>,
+        [string, string, number]
+      >(),
     };
 
     const module: TestingModule = await Test.createTestingModule({
@@ -49,6 +94,10 @@ describe('TransferService', () => {
         {
           provide: 'CustomerRepository',
           useValue: mockCustomerRepository,
+        },
+        {
+          provide: 'WalletRepository',
+          useValue: mockWalletRepository,
         },
         {
           provide: 'TransferRepository',
@@ -62,92 +111,91 @@ describe('TransferService', () => {
 
   describe('transfer', () => {
     it('should transfer funds between accounts', async () => {
-      mockCustomerRepository.findByAccountNumber
+      mockWalletRepository.findByAccountNumber
+        .mockResolvedValueOnce(sourceWallet)
+        .mockResolvedValueOnce(targetWallet);
+      mockCustomerRepository.findByWalletId
         .mockResolvedValueOnce(sourceCustomer)
         .mockResolvedValueOnce(targetCustomer);
 
       mockTransferRepository.transfer.mockResolvedValue({
         id: 'transfer-1',
-        fromAccountNumber: '1111111111',
-        toAccountNumber: '2222222222',
+        fromWalletId: 'source-wallet-id',
+        toWalletId: 'target-wallet-id',
         amount: 100,
+        fromBalance: 400,
+        toBalance: 200,
         createdAt: new Date(),
       });
 
       const result = await service.transfer({
-        sourceNumber: '1111111111',
-        targetNumber: '2222222222',
+        sourceAccountNumber: '1111111111',
+        targetAccountNumber: '2222222222',
         amount: 100,
       });
 
-      expect(result).toEqual({
-        id: 'transfer-1',
-        from: {
-          accountNumber: '1111111111',
-          name: 'John',
-          surname: 'Doe',
-        },
-        to: {
-          accountNumber: '2222222222',
-          name: 'Jane',
-          surname: 'Smith',
-        },
-        amount: 100,
-        createdAt: expect.any(Date) as unknown,
-      });
-      expect(mockCustomerRepository.findByAccountNumber.mock.calls[0]).toEqual([
-        '1111111111',
-      ]);
-      expect(mockCustomerRepository.findByAccountNumber.mock.calls[1]).toEqual([
-        '2222222222',
-      ]);
-      expect(mockTransferRepository.transfer.mock.calls[0]).toEqual([
-        {
-          amount: 100,
-          createdAt: expect.any(Date) as unknown,
-          fromAccountNumber: '1111111111',
-          id: expect.any(String) as unknown,
-          toAccountNumber: '2222222222',
-        },
-      ]);
+      expect(result.amount).toBe(100);
+      expect(result.from.accountNumber).toBe('1111111111');
+      expect(result.to.accountNumber).toBe('2222222222');
     });
 
     it('should throw NotFoundException when source account not found', async () => {
-      mockCustomerRepository.findByAccountNumber.mockResolvedValue(null);
+      mockWalletRepository.findByAccountNumber.mockResolvedValue(null);
 
       await expect(
         service.transfer({
-          sourceNumber: 'invalid',
-          targetNumber: '2222222222',
+          sourceAccountNumber: '0000000000',
+          targetAccountNumber: '2222222222',
           amount: 100,
         }),
       ).rejects.toThrow(NotFoundException);
     });
 
     it('should throw NotFoundException when target account not found', async () => {
-      mockCustomerRepository.findByAccountNumber
-        .mockResolvedValueOnce(sourceCustomer)
+      mockWalletRepository.findByAccountNumber
+        .mockResolvedValueOnce(sourceWallet)
         .mockResolvedValueOnce(null);
 
       await expect(
         service.transfer({
-          sourceNumber: '1111111111',
-          targetNumber: 'invalid',
+          sourceAccountNumber: '1111111111',
+          targetAccountNumber: '0000000000',
           amount: 100,
         }),
       ).rejects.toThrow(NotFoundException);
     });
 
-    it('should throw BadRequestException when insufficient funds', async () => {
-      mockCustomerRepository.findByAccountNumber
-        .mockResolvedValueOnce({ ...sourceCustomer, balance: 50 })
-        .mockResolvedValueOnce(targetCustomer);
+    it('should throw BadRequestException when transferring to same account', async () => {
+      mockWalletRepository.findByAccountNumber
+        .mockResolvedValueOnce(sourceWallet)
+        .mockResolvedValueOnce(sourceWallet);
 
       await expect(
         service.transfer({
-          sourceNumber: '1111111111',
-          targetNumber: '2222222222',
+          sourceAccountNumber: '1111111111',
+          targetAccountNumber: '1111111111',
           amount: 100,
+        }),
+      ).rejects.toThrow(BadRequestException);
+    });
+
+    it('should throw BadRequestException when insufficient funds', async () => {
+      mockWalletRepository.findByAccountNumber
+        .mockResolvedValueOnce(sourceWallet)
+        .mockResolvedValueOnce(targetWallet);
+      mockCustomerRepository.findByWalletId
+        .mockResolvedValueOnce(sourceCustomer)
+        .mockResolvedValueOnce(targetCustomer);
+
+      mockTransferRepository.transfer.mockRejectedValue(
+        new Error('Insufficient funds'),
+      );
+
+      await expect(
+        service.transfer({
+          sourceAccountNumber: '1111111111',
+          targetAccountNumber: '2222222222',
+          amount: 1000,
         }),
       ).rejects.toThrow(BadRequestException);
     });

@@ -1,5 +1,6 @@
-import { Deposit } from 'src/repository/database';
+import { Deposit } from '../repository/database';
 
 export type DepositResponse = Deposit & {
+  accountNumber: string;
   newBalance: number;
 };

@@ -1,11 +1,5 @@
 import { InMemoryCustomerRepository } from './customer-repository';
-import type {
-  DbInstance,
-  Customer,
-  Database,
-  Deposit,
-  Transfer,
-} from './database';
+import type { DbInstance, Customer, Database, Wallet } from './database';
 
 describe('CustomerRepository', () => {
   let repository: InMemoryCustomerRepository;
@@ -17,8 +11,7 @@ describe('CustomerRepository', () => {
 
     const database: Database = {
       customers: customersMap,
-      deposits: new Map<string, Deposit>(),
-      transfers: new Map<string, Transfer>(),
+      wallets: new Map<string, Wallet>(),
     };
 
     mockDb = {
@@ -29,14 +22,13 @@ describe('CustomerRepository', () => {
   });
 
   describe('create', () => {
-    it('should create a customer and store it by id and accountNumber', async () => {
+    it('should create a customer and store it by id', async () => {
       const customer: Customer = {
         id: 'test-id-123',
         name: 'John',
         surname: 'Doe',
         email: 'john@example.com',
-        balance: 0,
-        accountNumber: '1234567890',
+        walletId: 'wallet-123',
         createdAt: new Date(),
         updatedAt: new Date(),
       };
@@ -45,7 +37,6 @@ describe('CustomerRepository', () => {
 
       expect(result).toEqual(customer);
       expect(customersMap.get('test-id-123')).toEqual(customer);
-      expect(customersMap.get('1234567890')).toEqual(customer);
     });
   });
 
@@ -56,8 +47,7 @@ describe('CustomerRepository', () => {
         name: 'John',
         surname: 'Doe',
         email: 'john@example.com',
-        balance: 100,
-        accountNumber: '1234567890',
+        walletId: 'wallet-123',
         createdAt: new Date(),
         updatedAt: new Date(),
       };
@@ -75,27 +65,26 @@ describe('CustomerRepository', () => {
     });
   });
 
-  describe('findByAccountNumber', () => {
+  describe('findByWalletId', () => {
     it('should return customer when found', async () => {
       const customer: Customer = {
         id: 'test-id',
         name: 'John',
         surname: 'Doe',
         email: 'john@example.com',
-        balance: 100,
-        accountNumber: '1234567890',
+        walletId: 'wallet-123',
         createdAt: new Date(),
         updatedAt: new Date(),
       };
-      customersMap.set('1234567890', customer);
+      customersMap.set('test-id', customer);
 
-      const result = await repository.findByAccountNumber('1234567890');
+      const result = await repository.findByWalletId('wallet-123');
 
       expect(result).toEqual(customer);
     });
 
-    it('should return null when account number not found', async () => {
-      const result = await repository.findByAccountNumber('invalid');
+    it('should return null when wallet id not found', async () => {
+      const result = await repository.findByWalletId('invalid');
 
       expect(result).toBeNull();
     });
@@ -108,8 +97,7 @@ describe('CustomerRepository', () => {
         name: 'Jane',
         surname: 'Doe',
         email: 'jane@example.com',
-        balance: 100,
-        accountNumber: '9876543210',
+        walletId: 'wallet-456',
         createdAt: new Date(),
         updatedAt: new Date(),
       };

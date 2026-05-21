@@ -1,9 +1,12 @@
-import { Customer, Transfer } from 'src/repository/database';
+import { Transfer } from '../repository/database';
 
-export type TransferResponse = Omit<
-  Transfer,
-  'fromAccountNumber' | 'toAccountNumber'
-> & {
-  from: Pick<Customer, 'accountNumber' | 'name' | 'surname'>;
-  to: Pick<Customer, 'accountNumber' | 'name' | 'surname'>;
+export interface AccountOwner {
+  accountNumber: string;
+  name: string;
+  surname: string;
+}
+
+export type TransferResponse = Omit<Transfer, 'fromAccount' | 'toAccount'> & {
+  from: AccountOwner;
+  to: AccountOwner;
 };

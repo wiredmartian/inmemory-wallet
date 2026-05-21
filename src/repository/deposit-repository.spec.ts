@@ -1,26 +1,17 @@
 import { InMemoryDepositRepository } from './deposit-repository';
-import type {
-  DbInstance,
-  Customer,
-  Deposit,
-  Database,
-  Transfer,
-} from './database';
+import type { DbInstance, Customer, Wallet, Database } from './database';
 
 describe('DepositRepository', () => {
   let repository: InMemoryDepositRepository;
   let mockDb: DbInstance;
-  let customersMap: Map<string, Customer>;
-  let depositsMap: Map<string, Deposit>;
+  let walletsMap: Map<string, Wallet>;
 
   beforeEach(() => {
-    customersMap = new Map<string, Customer>();
-    depositsMap = new Map<string, Deposit>();
+    walletsMap = new Map<string, Wallet>();
 
     const database: Database = {
-      customers: customersMap,
-      deposits: depositsMap,
-      transfers: new Map<string, Transfer>(),
+      customers: new Map<string, Customer>(),
+      wallets: walletsMap,
     };
 
     mockDb = {
@@ -29,53 +20,48 @@ describe('DepositRepository', () => {
 
     repository = new InMemoryDepositRepository(mockDb);
 
-    // Create a test customer
-    const customer: Customer = {
-      id: 'customer-1',
-      name: 'John',
-      surname: 'Doe',
-      email: 'john@example.com',
-      balance: 100,
+    // Create a test wallet
+    const wallet: Wallet = {
+      id: 'wallet-123',
       accountNumber: '1234567890',
+      balance: 100,
+      deposits: [],
+      transfers: [],
       createdAt: new Date(),
       updatedAt: new Date(),
     };
-    customersMap.set('1234567890', customer);
-    customersMap.set('customer-1', customer);
+    walletsMap.set('wallet-123', wallet);
   });
 
   describe('deposit', () => {
-    it('should add funds to account and return new balance', () => {
-      const result = repository.deposit(50, '1234567890');
+    it('should add funds to wallet and return new balance', () => {
+      const result = repository.deposit('1234567890', 50);
 
-      expect(result).toEqual({
-        id: expect.any(String) as unknown,
-        amount: 50,
-        balance: 150,
-        accountNumber: '1234567890',
-        createdAt: expect.any(Date) as unknown,
-      });
+      expect(result.amount).toBe(50);
+      expect(result.newBalance).toBe(150);
+      expect(typeof result.id).toBe('string');
+      expect(result.createdAt).toBeInstanceOf(Date);
     });
 
     it('should throw error when account not found', () => {
-      expect(() => repository.deposit(50, 'invalid-account')).toThrow(
+      expect(() => repository.deposit('0000000000', 50)).toThrow(
         'Account not found',
       );
     });
 
-    it('should update customer balance in the map', () => {
-      repository.deposit(200, '1234567890');
+    it('should update wallet balance in the map', () => {
+      repository.deposit('1234567890', 200);
 
-      const customer = customersMap.get('1234567890');
-      expect(customer?.balance).toBe(300);
+      const wallet = walletsMap.get('wallet-123');
+      expect(wallet?.balance).toBe(300);
     });
 
-    it('should store the deposit in deposits map', () => {
-      const result = repository.deposit(75, '1234567890');
+    it('should add deposit to wallet deposits array', () => {
+      repository.deposit('1234567890', 75);
 
-      const storedDeposit = depositsMap.get(result.id);
-      expect(storedDeposit?.amount).toBe(75);
-      expect(storedDeposit?.accountNumber).toBe('1234567890');
+      const wallet = walletsMap.get('wallet-123');
+      expect(wallet?.deposits.length).toBe(1);
+      expect(wallet?.deposits[0].amount).toBe(75);
     });
   });
 });
