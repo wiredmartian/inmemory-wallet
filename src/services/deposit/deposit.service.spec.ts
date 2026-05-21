@@ -1,7 +1,6 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { DepositService } from './deposit.service';
 import { NotFoundException } from '@nestjs/common';
-import type { DepositRepository } from '../../repository/deposit-repository';
 import type { Deposit } from '../../repository/database';
 
 describe('DepositService', () => {

@@ -20,7 +20,6 @@ export class WalletController {
   }
 
   @Post('transfer')
-  @Post()
   async transfer(@Body() createTransferDto: CreateTransferDto) {
     return this.transferService.transfer(createTransferDto);
   }

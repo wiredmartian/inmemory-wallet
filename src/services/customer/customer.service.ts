@@ -67,15 +67,26 @@ export class CustomerService {
     };
   }
 
-  async findById(id: string): Promise<Customer> {
+  async findById(id: string): Promise<CustomerWithWallet> {
     const customer = await this.customerRepository.findById(id);
     if (!customer) {
       throw new NotFoundException(`Customer with id ${id} not found`);
     }
-    return customer;
+
+    const wallet = await this.walletRepository.findById(customer.walletId);
+    if (!wallet) {
+      throw new NotFoundException(`Wallet for customer ${id} not found`);
+    }
+
+    return {
+      ...customer,
+      wallet,
+    };
   }
 
-  async findByAccountNumber(accountNumber: string): Promise<Customer> {
+  async findByAccountNumber(
+    accountNumber: string,
+  ): Promise<CustomerWithWallet> {
     const wallet =
       await this.walletRepository.findByAccountNumber(accountNumber);
     if (!wallet) {
@@ -89,7 +100,10 @@ export class CustomerService {
       );
     }
 
-    return customer;
+    return {
+      ...customer,
+      wallet,
+    };
   }
 
   private generateAccountNumber(): string {

@@ -175,10 +175,17 @@ curl http://localhost:3000/customer/account/1234567890
   "surname": "Doe",
   "email": "john.doe@example.com",
   "walletId": "660e8400-e29b-41d4-a716-446655440001",
-  "balance": 100.50,
-  "accountNumber": "1234567890",
   "createdAt": "2024-01-15T10:30:00.000Z",
-  "updatedAt": "2024-01-15T11:00:00.000Z"
+  "updatedAt": "2024-01-15T11:00:00.000Z",
+  "wallet": {
+    "id": "660e8400-e29b-41d4-a716-446655440001",
+    "accountNumber": "1234567890",
+    "balance": 100.50,
+    "deposits": [],
+    "transfers": [],
+    "createdAt": "2024-01-15T10:30:00.000Z",
+    "updatedAt": "2024-01-15T11:00:00.000Z"
+  }
 }
 ```
 

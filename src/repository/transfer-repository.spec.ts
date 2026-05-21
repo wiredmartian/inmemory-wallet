@@ -50,8 +50,8 @@ describe('TransferRepository', () => {
       const result = await repository.transfer('1111111111', '2222222222', 200);
 
       expect(result.amount).toBe(200);
-      expect(result.fromWalletId).toBe('source-wallet');
-      expect(result.toWalletId).toBe('target-wallet');
+      expect(result.fromAccount).toBe('1111111111');
+      expect(result.toAccount).toBe('2222222222');
       expect(result.fromBalance).toBe(300);
       expect(result.toBalance).toBe(300);
 

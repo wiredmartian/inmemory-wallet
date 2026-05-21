@@ -1,9 +1,6 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { TransferService } from './transfer.service';
 import { BadRequestException, NotFoundException } from '@nestjs/common';
-import type { CustomerRepository } from '../../repository/customer-repository';
-import type { WalletRepository } from '../../repository/wallet-repository';
-import type { TransferRepository } from '../../repository/transfer-repository';
 import type { Customer, Transfer, Wallet } from '../../repository/database';
 
 describe('TransferService', () => {
@@ -120,8 +117,8 @@ describe('TransferService', () => {
 
       mockTransferRepository.transfer.mockResolvedValue({
         id: 'transfer-1',
-        fromWalletId: 'source-wallet-id',
-        toWalletId: 'target-wallet-id',
+        fromAccount: 'source-wallet-id',
+        toAccount: 'target-wallet-id',
         amount: 100,
         fromBalance: 400,
         toBalance: 200,

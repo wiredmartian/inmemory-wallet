@@ -1,8 +1,6 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { CustomerService } from './customer.service';
 import { ConflictException, NotFoundException } from '@nestjs/common';
-import type { CustomerRepository } from '../../repository/customer-repository';
-import type { WalletRepository } from '../../repository/wallet-repository';
 import type { Customer, Wallet } from '../../repository/database';
 
 describe('CustomerService', () => {
