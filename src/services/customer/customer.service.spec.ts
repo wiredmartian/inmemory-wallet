@@ -53,9 +53,11 @@ describe('CustomerService', () => {
   describe('create', () => {
     it('should create a customer with a wallet', async () => {
       mockCustomerRepository.findByEmail.mockResolvedValue(null);
-      mockWalletRepository.create.mockImplementation(async (wallet) => wallet);
-      mockCustomerRepository.create.mockImplementation(
-        async (customer) => customer,
+      mockWalletRepository.create.mockImplementation(async (wallet) =>
+        Promise.resolve(wallet as Wallet),
+      );
+      mockCustomerRepository.create.mockImplementation(async (customer) =>
+        Promise.resolve(customer as Customer),
       );
 
       const result = await service.create({

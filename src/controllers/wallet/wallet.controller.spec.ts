@@ -101,7 +101,7 @@ describe('WalletController', () => {
   });
 
   describe('deposit', () => {
-    it('should call depositService.deposit', async () => {
+    it('should call depositService.deposit', () => {
       const mockResult = { id: 'dep-123', amount: 100 };
       mockDepositService.deposit.mockReturnValue(mockResult);
 
