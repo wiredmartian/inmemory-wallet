@@ -15,6 +15,15 @@ A simple wallet management API built with [NestJS](https://nestjs.com/) that all
 
 ## Getting Started
 
+### Prerequisites
+
+Make sure you have Node.js (v20+) installed. You'll also need the NestJS CLI:
+
+```bash
+# Install NestJS CLI globally
+npm install -g @nestjs/cli
+```
+
 ### Installation
 
 ```bash
@@ -26,13 +35,22 @@ yarn install
 ```bash
 # Development
 yarn start
+
+# Development with watch mode (auto-reload on changes)
+yarn start:dev
+
+# Production mode
+yarn start:prod
 ```
 
 ### Running Tests
 
 ```bash
 # Unit tests
-yarn run test
+yarn test
+
+# Test coverage
+yarn test:cov
 ```
 
 The API runs on `http://localhost:3000` by default.
