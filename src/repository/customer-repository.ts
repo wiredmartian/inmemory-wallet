@@ -2,9 +2,9 @@ import { Customer, DbInstance } from './database';
 
 export interface CustomerRepository {
   findById(id: string): Promise<Customer | null>;
-  findByAccountNumber(accountNumber: string): Promise<Customer | null>;
+  findByWalletId(walletId: string): Promise<Customer | null>;
   findByEmail(email: string): Promise<Customer | null>;
-  create(item: Customer): Promise<Customer>;
+  create(customer: Customer): Promise<Customer>;
 }
 
 export class InMemoryCustomerRepository implements CustomerRepository {
@@ -15,35 +15,31 @@ export class InMemoryCustomerRepository implements CustomerRepository {
   }
 
   async findById(id: string): Promise<Customer | null> {
-    return new Promise((resolve) => {
-      resolve(this.db.get().customers.get(id) || null);
-    });
+    return Promise.resolve(this.db.get().customers.get(id) ?? null);
   }
 
-  async findByAccountNumber(accountNumber: string): Promise<Customer | null> {
-    return new Promise((resolve) => {
-      resolve(this.db.get().customers.get(accountNumber) || null);
-    });
+  async findByWalletId(walletId: string): Promise<Customer | null> {
+    const customers = this.db.get().customers;
+    for (const customer of customers.values()) {
+      if (customer.walletId === walletId) {
+        return Promise.resolve(customer);
+      }
+    }
+    return Promise.resolve(null);
   }
 
   async findByEmail(email: string): Promise<Customer | null> {
-    return new Promise((resolve) => {
-      const customers = this.db.get().customers;
-      for (const customer of customers.values()) {
-        if (customer.email === email) {
-          resolve(customer);
-          return;
-        }
+    const customers = this.db.get().customers;
+    for (const customer of customers.values()) {
+      if (customer.email === email) {
+        return Promise.resolve(customer);
       }
-      resolve(null);
-    });
+    }
+    return Promise.resolve(null);
   }
 
-  async create(item: Customer): Promise<Customer> {
-    this.db.get().customers.set(item.id, item);
-    this.db.get().customers.set(item.accountNumber, item);
-    return new Promise((resolve) => {
-      resolve(item);
-    });
+  async create(customer: Customer): Promise<Customer> {
+    this.db.get().customers.set(customer.id, customer);
+    return Promise.resolve(customer);
   }
 }

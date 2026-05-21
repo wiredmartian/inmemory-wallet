@@ -1,22 +1,24 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { CustomerController } from './customer.controller';
-import { CustomerService } from '../../services/customer/customer.service';
-import type { Customer } from '../../repository/database';
+import {
+  CustomerService,
+  CustomerWithWallet,
+} from '../../services/customer/customer.service';
 import type { CreateCustomerDto } from '../../dto/create-customer.dto';
 
 describe('CustomerController', () => {
   let controller: CustomerController;
   let mockService: {
-    create: jest.Mock<Promise<Customer>>;
-    findById: jest.Mock<Promise<Customer>>;
-    findByAccountNumber: jest.Mock<Promise<Customer>>;
+    create: jest.Mock<Promise<CustomerWithWallet>>;
+    findById: jest.Mock<Promise<CustomerWithWallet>>;
+    findByAccountNumber: jest.Mock<Promise<CustomerWithWallet>>;
   };
 
   beforeEach(async () => {
     mockService = {
-      create: jest.fn<Promise<Customer>, [CreateCustomerDto]>(),
-      findById: jest.fn<Promise<Customer>, [string]>(),
-      findByAccountNumber: jest.fn<Promise<Customer>, [string]>(),
+      create: jest.fn<Promise<CustomerWithWallet>, [CreateCustomerDto]>(),
+      findById: jest.fn<Promise<CustomerWithWallet>, [string]>(),
+      findByAccountNumber: jest.fn<Promise<CustomerWithWallet>, [string]>(),
     };
 
     const module: TestingModule = await Test.createTestingModule({
@@ -37,19 +39,27 @@ describe('CustomerController', () => {
   });
 
   describe('create', () => {
-    it('should create a customer', async () => {
-      const customer: Customer = {
+    it('should create a customer with wallet', async () => {
+      const customerWithWallet: CustomerWithWallet = {
         id: 'test-id',
         name: 'John',
         surname: 'Doe',
         email: 'john@example.com',
-        balance: 0,
-        accountNumber: '1234567890',
+        walletId: 'wallet-123',
         createdAt: new Date(),
         updatedAt: new Date(),
+        wallet: {
+          id: 'wallet-123',
+          accountNumber: '1234567890',
+          balance: 0,
+          deposits: [],
+          transfers: [],
+          createdAt: new Date(),
+          updatedAt: new Date(),
+        },
       };
 
-      mockService.create.mockResolvedValue(customer);
+      mockService.create.mockResolvedValue(customerWithWallet);
 
       const result = await controller.create({
         name: 'John',
@@ -57,7 +67,7 @@ describe('CustomerController', () => {
         email: 'john@example.com',
       });
 
-      expect(result).toEqual(customer);
+      expect(result).toEqual(customerWithWallet);
     });
   });
 });

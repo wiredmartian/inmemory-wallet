@@ -14,9 +14,9 @@ export class CreateTransferDto {
 
   @IsString()
   @IsNotEmpty({ message: 'Source account number is required' })
-  sourceNumber: string;
+  sourceAccountNumber: string;
 
   @IsString()
   @IsNotEmpty({ message: 'Target account number is required' })
-  targetNumber: string;
+  targetAccountNumber: string;
 }

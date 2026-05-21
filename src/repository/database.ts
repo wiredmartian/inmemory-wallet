@@ -3,48 +3,54 @@ export interface Customer {
   name: string;
   surname: string;
   email: string;
-  balance: number;
-  accountNumber: string;
+  walletId: string;
   createdAt: Date | string;
   updatedAt: Date | string;
 }
 
 export interface Deposit {
   id: string;
-  accountNumber: string;
   amount: number;
   createdAt: Date | string;
 }
 
 export interface Transfer {
   id: string;
-  fromAccountNumber: string;
-  toAccountNumber: string;
+  fromAccount: string;
+  toAccount: string;
   amount: number;
   createdAt: Date | string;
 }
 
+export interface Wallet {
+  id: string;
+  accountNumber: string;
+  balance: number;
+  deposits: Deposit[];
+  transfers: Transfer[];
+  createdAt: Date | string;
+  updatedAt: Date | string;
+}
+
 export type Database = {
   customers: Map<string, Customer>;
-  deposits: Map<string, Deposit>;
-  transfers: Map<string, Transfer>;
+  wallets: Map<string, Wallet>;
 };
 
 export interface DbInstance {
   get(): Database;
 }
+
 export class InMemoryDatabase implements DbInstance {
   private customers: Map<string, Customer> = new Map();
-  private deposits: Map<string, Deposit> = new Map();
-  private transfers: Map<string, Transfer> = new Map();
+  private wallets: Map<string, Wallet> = new Map();
 
   private _Db: Database;
 
   constructor() {
     this._Db = {
       customers: this.customers,
-      deposits: this.deposits,
-      transfers: this.transfers,
+      wallets: this.wallets,
     };
   }
 

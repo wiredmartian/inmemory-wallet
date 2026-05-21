@@ -1,7 +1,11 @@
-import { DbInstance, Transfer } from './database';
+import { DbInstance, Transfer, Wallet } from './database';
 
 export interface TransferRepository {
-  transfer(item: Transfer): Promise<Transfer>;
+  transfer(
+    sourceAccountNumber: string,
+    targetAccountNumber: string,
+    amount: number,
+  ): Promise<Transfer & { fromBalance: number; toBalance: number }>;
 }
 
 export class InMemoryTransferRepository implements TransferRepository {
@@ -11,48 +15,66 @@ export class InMemoryTransferRepository implements TransferRepository {
     this.db = db;
   }
 
-  async transfer(item: Transfer): Promise<Transfer> {
-    const sourceAccount = this.db.get().customers.get(item.fromAccountNumber);
-    const targetAccount = this.db.get().customers.get(item.toAccountNumber);
+  private findWalletByAccountNumber(accountNumber: string): Wallet | null {
+    const wallets = this.db.get().wallets;
+    for (const wallet of wallets.values()) {
+      if (wallet.accountNumber === accountNumber) {
+        return wallet;
+      }
+    }
+    return null;
+  }
 
-    if (!sourceAccount) {
+  async transfer(
+    sourceAccountNumber: string,
+    targetAccountNumber: string,
+    amount: number,
+  ): Promise<Transfer & { fromBalance: number; toBalance: number }> {
+    const sourceWallet = this.findWalletByAccountNumber(sourceAccountNumber);
+    const targetWallet = this.findWalletByAccountNumber(targetAccountNumber);
+
+    if (!sourceWallet) {
       throw new Error('Source account not found');
     }
-    if (!targetAccount) {
+    if (!targetWallet) {
       throw new Error('Target account not found');
     }
 
-    const newSourceBalance = sourceAccount.balance - item.amount;
-    const newTargetBalance = targetAccount.balance + item.amount;
-
-    if (newSourceBalance < 0) {
-      throw new Error('Insufficient funds in source account');
+    if (sourceWallet.balance < amount) {
+      throw new Error('Insufficient funds');
     }
 
-    this.db.get().transfers.set(item.id, item);
+    const transfer: Transfer = {
+      id: crypto.randomUUID(),
+      fromAccount: sourceWallet.accountNumber,
+      toAccount: targetWallet.accountNumber,
+      amount,
+      createdAt: new Date(),
+    };
 
-    this.db.get().customers.set(item.fromAccountNumber, {
-      ...sourceAccount,
+    const newSourceBalance = sourceWallet.balance - amount;
+    const newTargetBalance = targetWallet.balance + amount;
+
+    // Update source wallet
+    this.db.get().wallets.set(sourceWallet.id, {
+      ...sourceWallet,
       balance: newSourceBalance,
-      updatedAt: new Date(),
-    });
-    this.db.get().customers.set(sourceAccount.id, {
-      ...sourceAccount,
-      balance: newSourceBalance,
+      transfers: [...sourceWallet.transfers, transfer],
       updatedAt: new Date(),
     });
 
-    this.db.get().customers.set(item.toAccountNumber, {
-      ...targetAccount,
+    // Update target wallet
+    this.db.get().wallets.set(targetWallet.id, {
+      ...targetWallet,
       balance: newTargetBalance,
-      updatedAt: new Date(),
-    });
-    this.db.get().customers.set(targetAccount.id, {
-      ...targetAccount,
-      balance: newTargetBalance,
+      transfers: [...targetWallet.transfers, transfer],
       updatedAt: new Date(),
     });
 
-    return Promise.resolve(item);
+    return Promise.resolve({
+      ...transfer,
+      fromBalance: newSourceBalance,
+      toBalance: newTargetBalance,
+    });
   }
 }

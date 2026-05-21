@@ -1,42 +1,17 @@
 import { InMemoryTransferRepository } from './transfer-repository';
-import type {
-  DbInstance,
-  Customer,
-  Transfer,
-  Database,
-  Deposit,
-} from './database';
+import type { DbInstance, Customer, Wallet, Database } from './database';
 
 describe('TransferRepository', () => {
   let repository: InMemoryTransferRepository;
   let mockDb: DbInstance;
-  let customersMap: Map<string, Customer>;
-  let transfersMap: Map<string, Transfer>;
-
-  const createCustomer = (
-    id: string,
-    accountNumber: string,
-    balance: number,
-    name: string,
-  ): Customer => ({
-    id,
-    name,
-    surname: 'Doe',
-    email: `${name.toLowerCase()}@example.com`,
-    balance,
-    accountNumber,
-    createdAt: new Date(),
-    updatedAt: new Date(),
-  });
+  let walletsMap: Map<string, Wallet>;
 
   beforeEach(() => {
-    customersMap = new Map<string, Customer>();
-    transfersMap = new Map<string, Transfer>();
+    walletsMap = new Map<string, Wallet>();
 
     const database: Database = {
-      customers: customersMap,
-      deposits: new Map<string, Deposit>(),
-      transfers: transfersMap,
+      customers: new Map<string, Customer>(),
+      wallets: walletsMap,
     };
 
     mockDb = {
@@ -45,103 +20,74 @@ describe('TransferRepository', () => {
 
     repository = new InMemoryTransferRepository(mockDb);
 
-    // Create source customer
-    const sourceCustomer = createCustomer(
-      'source-id',
-      '1111111111',
-      500,
-      'John',
-    );
-    customersMap.set('1111111111', sourceCustomer);
-    customersMap.set('source-id', sourceCustomer);
+    // Create source wallet
+    const sourceWallet: Wallet = {
+      id: 'source-wallet',
+      accountNumber: '1111111111',
+      balance: 500,
+      deposits: [],
+      transfers: [],
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    };
+    walletsMap.set('source-wallet', sourceWallet);
 
-    // Create target customer
-    const targetCustomer = createCustomer(
-      'target-id',
-      '2222222222',
-      100,
-      'Jane',
-    );
-    customersMap.set('2222222222', targetCustomer);
-    customersMap.set('target-id', targetCustomer);
+    // Create target wallet
+    const targetWallet: Wallet = {
+      id: 'target-wallet',
+      accountNumber: '2222222222',
+      balance: 100,
+      deposits: [],
+      transfers: [],
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    };
+    walletsMap.set('target-wallet', targetWallet);
   });
 
   describe('transfer', () => {
-    it('should transfer funds between accounts', async () => {
-      const transfer: Transfer = {
-        id: 'transfer-1',
-        fromAccountNumber: '1111111111',
-        toAccountNumber: '2222222222',
-        amount: 200,
-        createdAt: new Date(),
-      };
+    it('should transfer funds between wallets', async () => {
+      const result = await repository.transfer('1111111111', '2222222222', 200);
 
-      const result = await repository.transfer(transfer);
+      expect(result.amount).toBe(200);
+      expect(result.fromAccount).toBe('1111111111');
+      expect(result.toAccount).toBe('2222222222');
+      expect(result.fromBalance).toBe(300);
+      expect(result.toBalance).toBe(300);
 
-      expect(result).toEqual(transfer);
+      const source = walletsMap.get('source-wallet');
+      const target = walletsMap.get('target-wallet');
 
-      const source = customersMap.get('1111111111');
-      const target = customersMap.get('2222222222');
-
-      expect(source?.balance).toBe(300); // 500 - 200
-      expect(target?.balance).toBe(300); // 100 + 200
+      expect(source?.balance).toBe(300);
+      expect(target?.balance).toBe(300);
     });
 
-    it('should store the transfer in transfers map', async () => {
-      const transfer: Transfer = {
-        id: 'transfer-1',
-        fromAccountNumber: '1111111111',
-        toAccountNumber: '2222222222',
-        amount: 100,
-        createdAt: new Date(),
-      };
+    it('should add transfer to both wallets', async () => {
+      await repository.transfer('1111111111', '2222222222', 100);
 
-      await repository.transfer(transfer);
+      const source = walletsMap.get('source-wallet');
+      const target = walletsMap.get('target-wallet');
 
-      expect(transfersMap.size).toBe(1);
-      expect(transfersMap.get('transfer-1')).toEqual(transfer);
+      expect(source?.transfers.length).toBe(1);
+      expect(target?.transfers.length).toBe(1);
     });
 
     it('should throw error when source account not found', async () => {
-      const transfer: Transfer = {
-        id: 'transfer-1',
-        fromAccountNumber: 'invalid',
-        toAccountNumber: '2222222222',
-        amount: 100,
-        createdAt: new Date(),
-      };
-
-      await expect(repository.transfer(transfer)).rejects.toThrow(
-        'Source account not found',
-      );
+      await expect(
+        repository.transfer('0000000000', '2222222222', 100),
+      ).rejects.toThrow('Source account not found');
     });
 
     it('should throw error when target account not found', async () => {
-      const transfer: Transfer = {
-        id: 'transfer-1',
-        fromAccountNumber: '1111111111',
-        toAccountNumber: 'invalid',
-        amount: 100,
-        createdAt: new Date(),
-      };
-
-      await expect(repository.transfer(transfer)).rejects.toThrow(
-        'Target account not found',
-      );
+      await expect(
+        repository.transfer('1111111111', '0000000000', 100),
+      ).rejects.toThrow('Target account not found');
     });
 
     it('should throw error when insufficient funds', async () => {
-      const transfer: Transfer = {
-        id: 'transfer-1',
-        fromAccountNumber: '1111111111',
-        toAccountNumber: '2222222222',
-        amount: 1000, // More than balance of 500
-        createdAt: new Date(),
-      };
-
-      await expect(repository.transfer(transfer)).rejects.toThrow(
-        'Insufficient funds in source account',
-      );
+      await expect(
+        repository.transfer('1111111111', '2222222222', 1000),
+      ).rejects.toThrow('Insufficient funds');
     });
   });
 });
